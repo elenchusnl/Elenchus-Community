@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the Elenchus community.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique ID of the user." },
+        "name": { "type": "string", "description": "The full name of the user." },
+        "avatar": { "type": "string", "description": "The URL of the user's avatar image." },
+        "role": { "type": "string", "enum": ["admin", "member"], "description": "The role of the user." },
+        "membershipLevel": { "type": "string", "enum": ["none", "basis", "premium", "diamond"], "description": "The membership level of the user." },
+        "email": { "type": "string", "format": "email", "description": "The email address of the user." }
+      },
+      "required": ["id", "name", "role"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "A community post.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorId": { "type": "string", "description": "The ID of the user who wrote the post." },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "likes": { "type": "integer" },
+        "comments": { "type": "integer" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "pinned": { "type": "boolean" },
+        "attachment": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["image", "video"] },
+            "url": { "type": "string" }
+          }
+        }
+      },
+      "required": ["id", "authorId", "title", "content", "category", "timestamp"]
+    },
+    "Audiobook": {
+      "title": "Audiobook",
+      "description": "An audiobook available on the platform.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "description": { "type": "string" },
+        "coverImage": { "type": "string" },
+        "totalDuration": { "type": "string" },
+        "listeners": { "type": "integer" },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "tracks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "title": { "type": "string" },
+                    "duration": { "type": "string" },
+                    "audioUrl": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": ["id", "title", "author", "description", "coverImage"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "A community event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "type": { "type": "string", "enum": ["Zoom", "Live", "Meetup"] },
+        "attendees": { "type": "integer" }
+      },
+      "required": ["id", "title", "description", "date", "time", "type"]
+    },
+    "LivestreamRecording": {
+      "title": "LivestreamRecording",
+      "description": "A recording of a past livestream.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "duration": { "type": "string" },
+        "thumbnail": { "type": "string" },
+        "videoUrl": { "type": "string", "description": "The URL of the MP4 video file." },
+        "views": { "type": "integer" }
+      },
+      "required": ["id", "title", "date", "duration", "thumbnail"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A chat conversation between users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "lastMessage": { "type": "string" },
+        "lastTimestamp": { "type": "string", "format": "date-time" },
+        "unreadCount": { "type": "object", "additionalProperties": { "type": "integer" } }
+      },
+      "required": ["id", "participants", "lastTimestamp"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A message within a conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "read": { "type": "boolean" }
+      },
+      "required": ["id", "senderId", "text", "timestamp"]
+    },
+    "LivestreamChatMessage": {
+      "title": "LivestreamChatMessage",
+      "description": "A temporary chat message during a livestream.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles."
+    },
+    "/posts/{postId}": {
+      "schema": "Post",
+      "description": "Community posts."
+    },
+    "/audiobooks/{audiobookId}": {
+      "schema": "Audiobook",
+      "description": "Audiobooks."
+    },
+    "/events/{eventId}": {
+      "schema": "Event",
+      "description": "Community events."
+    },
+    "/recordings/{recordingId}": {
+      "schema": "LivestreamRecording",
+      "description": "Livestream recordings."
+    },
+    "/conversations/{conversationId}": {
+      "schema": "Conversation",
+      "description": "Chat conversations."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages in a conversation."
+    },
+    "/livestream_chat/{messageId}": {
+      "schema": "LivestreamChatMessage",
+      "description": "Temporary livestream chat messages."
+    }
+  }
+}
